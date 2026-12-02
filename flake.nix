@@ -19,6 +19,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Home Manager module exposing `programs.lazyvim`. It patches the upstream
     # LazyVim starter config so every plugin, treesitter parser and LSP binary
     # is resolved through Nix instead of being downloaded at runtime.
@@ -29,13 +35,16 @@
   };
 
   outputs =
-    { self, nixpkgs, ... }@inputs:
+    { self, nixpkgs, llm-agents, ... }@inputs:
     let
-      inherit (nixpkgs) lib;
-      systems = [ "x86_64-linux" ];
-      forAllSystems = lib.genAttrs systems;
+      nixpkgs = import nixpkgs {
+          overlays = [ llm-agents.overlays.shared-nixpkgs ];
+}; 
 
-      discover = import ./lib/discover.nix { inherit lib; };
+      systems = [ "x86_64-linux" ];
+      forAllSystems =nixpkgs.lib.genAttrs systems;
+
+      discover = import ./lib/discover.nix { lib = nixpkgs.lib; };
       roles = discover ./modules/home/roles;
       platforms = discover ./modules/nixos/platforms;
 
@@ -62,7 +71,7 @@
           }
         );
       }
-      // lib.mapAttrs (
+      // nixpkgs.lib.mapAttrs (
         name: path:
         mkModule "nixosModules.${name}" {
           imports = [
@@ -72,7 +81,7 @@
         }
       ) platforms.modules;
 
-      templates = lib.mapAttrs (name: _: {
+      templates = nixpkgs.lib.mapAttrs (name: _: {
         path = ./templates/${name};
         description = "NixOS host on the `${name}` platform consuming nixos-opinionated";
       }) (builtins.readDir ./templates);

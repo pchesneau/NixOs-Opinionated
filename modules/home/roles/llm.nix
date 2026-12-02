@@ -22,6 +22,15 @@ let
         "github-copilot-intellij-agent"
       ];
     };
+
+    junie = {
+      packages = [
+        pkgs.llm-agents.junie
+    ];
+      unfree =  [
+        "junie"
+      ];
+    };
   };
 
   provider = providers.${cfg.provider};
