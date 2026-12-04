@@ -19,6 +19,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Home Manager module exposing `programs.lazyvim`. It patches the upstream
     # LazyVim starter config so every plugin, treesitter parser and LSP binary
     # is resolved through Nix instead of being downloaded at runtime.
@@ -29,10 +34,15 @@
   };
 
   outputs =
-    { self, nixpkgs, ... }@inputs:
+    {
+      self,
+      nixpkgs,
+      llm-agents,
+      ...
+    }@inputs:
     let
-      inherit (nixpkgs) lib;
       systems = [ "x86_64-linux" ];
+      inherit (nixpkgs) lib;
       forAllSystems = lib.genAttrs systems;
 
       discover = import ./lib/discover.nix { inherit lib; };

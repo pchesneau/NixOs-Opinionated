@@ -35,8 +35,25 @@ let
         userEmail = "alice@example.com";
       };
     };
+    home-manager.users.alice.opinionated.roles.llm.provider = "junie";
     # Currently, azure is broken
     home-manager.users.alice.opinionated.roles.ops.azure.enable = false;
+  };
+
+  standaloneHome = inputs.home-manager.lib.homeManagerConfiguration {
+    inherit pkgs;
+    modules = [
+      self.homeModules.roles
+      {
+        home.username = "alice";
+        home.homeDirectory = "/home/alice";
+        home.stateVersion = "26.05";
+        opinionated.roles.llm = {
+          enable = true;
+          provider = "junie";
+        };
+      }
+    ];
   };
 
   platformConfigurations = lib.mapAttrs' (
@@ -116,4 +133,8 @@ lib.mapAttrs evalCheck configurations
       !(builtins.tryEval conflictingPlatforms.config.opinionated.platform).success
     ) "setting the platform twice should fail";
     pkgs.writeText "platform-exclusive" "ok";
+
+  standalone-home-junie = pkgs.writeText "standalone-home-junie" (
+    builtins.unsafeDiscardStringContext standaloneHome.activationPackage.drvPath
+  );
 }
