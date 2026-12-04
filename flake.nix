@@ -19,7 +19,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -35,16 +34,18 @@
   };
 
   outputs =
-    { self, nixpkgs, llm-agents, ... }@inputs:
+    {
+      self,
+      nixpkgs,
+      llm-agents,
+      ...
+    }@inputs:
     let
-      nixpkgs = import nixpkgs {
-          overlays = [ llm-agents.overlays.shared-nixpkgs ];
-}; 
-
       systems = [ "x86_64-linux" ];
-      forAllSystems =nixpkgs.lib.genAttrs systems;
+      inherit (nixpkgs) lib;
+      forAllSystems = lib.genAttrs systems;
 
-      discover = import ./lib/discover.nix { lib = nixpkgs.lib; };
+      discover = import ./lib/discover.nix { inherit lib; };
       roles = discover ./modules/home/roles;
       platforms = discover ./modules/nixos/platforms;
 
@@ -71,7 +72,7 @@
           }
         );
       }
-      // nixpkgs.lib.mapAttrs (
+      // lib.mapAttrs (
         name: path:
         mkModule "nixosModules.${name}" {
           imports = [
@@ -81,7 +82,7 @@
         }
       ) platforms.modules;
 
-      templates = nixpkgs.lib.mapAttrs (name: _: {
+      templates = lib.mapAttrs (name: _: {
         path = ./templates/${name};
         description = "NixOS host on the `${name}` platform consuming nixos-opinionated";
       }) (builtins.readDir ./templates);

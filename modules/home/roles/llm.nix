@@ -26,8 +26,8 @@ let
     junie = {
       packages = [
         pkgs.llm-agents.junie
-    ];
-      unfree =  [
+      ];
+      unfree = [
         "junie"
       ];
     };

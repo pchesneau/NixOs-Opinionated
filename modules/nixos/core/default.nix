@@ -15,6 +15,8 @@
     (import ./home.nix { inherit roles homeModule; })
   ];
 
+  config.nixpkgs.overlays = [ inputs.llm-agents.overlays.shared-nixpkgs ];
+
   # Read-only without a default: a default would count as a definition.
   options.opinionated.platform = lib.mkOption {
     type = lib.types.enum platforms.names;
