@@ -21,11 +21,8 @@ in
       };
       plugins = lib.mkOption {
         type = lib.types.listOf lib.types.str;
-        default = [ ];
-        example = [ 
-          "com.intellij.plugins.watcher"
-          "com.intellij.modules.jcef"
-        ];
+        default = [ "com.intellij.modules.jcef" ];
+        example = [ "com.intellij.plugins.watcher" ];
         description = ''
           JetBrains Marketplace plugin IDs bundled with IntelliJ IDEA, each at
           the latest version compatible with the packaged IDE. Other roles
