@@ -1,6 +1,10 @@
 # Home Manager entry point: shared options plus every discovered role.
 { inputs, roles }:
-{ lib, ... }:
+{
+  lib,
+  osConfig ? null,
+  ...
+}:
 {
   imports = [ inputs.lazyvim.homeManagerModules.default ] ++ builtins.attrValues roles.modules;
 
@@ -23,5 +27,10 @@
     '';
   };
 
-  config._module.args.opinionatedInputs = inputs;
+  config = {
+    _module.args.opinionatedInputs = inputs;
+    nixpkgs.overlays = lib.mkIf (osConfig == null || !(osConfig.home-manager.useGlobalPkgs or false)) [
+      inputs.llm-agents.overlays.shared-nixpkgs
+    ];
+  };
 }
