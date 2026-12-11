@@ -21,7 +21,7 @@ in
       };
       plugins = lib.mkOption {
         type = lib.types.listOf lib.types.str;
-        default = [ "com.intellij.modules.jcef" ];
+        default = [ ];
         example = [ "com.intellij.plugins.watcher" ];
         description = ''
           JetBrains Marketplace plugin IDs bundled with IntelliJ IDEA, each at
@@ -39,6 +39,7 @@ in
         opinionated.roles.dev.intellij.plugins = [
           "com.intellij.plugins.watcher"
           "com.github.copilot"
+          "com.intellij.modules.jcef"
         ];
       }
       (lib.mkIf cfg.intellij.enable {
