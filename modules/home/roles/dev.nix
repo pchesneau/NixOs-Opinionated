@@ -39,6 +39,7 @@ in
         opinionated.roles.dev.intellij.plugins = [
           "com.intellij.plugins.watcher"
           "com.github.copilot"
+          "com.intellij.modules.jcef"
         ];
       }
       (lib.mkIf cfg.intellij.enable {
